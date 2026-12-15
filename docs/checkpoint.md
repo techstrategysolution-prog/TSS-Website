@@ -35,8 +35,8 @@ State of the project so a new session can resume. Rulebook: `AGENTS.md`. Operati
 
 ## Open items
 
-1. **[blocks P3]** Supabase project must be created by the owner; need `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` in `.env.local` (never committed).
-2. **[optional P3, required for launch]** Resend account + key; system must work while unconfigured.
+1. **Supabase project EXISTS** — `aihrxvlhvopzbkjmrfkc` (owner-created 2026-12-15). Done: MCP config updated to this project (read-only), `@supabase/supabase-js@2.120.0` + `@supabase/ssr@0.12.7` installed, `.env.local` filled (gitignored, verified no secret in tracked files), `.env.example` updated to publishable/secret key names. **Pending:** MCP OAuth login (`opencode mcp auth supabase` — owner must complete in browser), and Phase 3 schema work (MCP is read-only; schema changes will use the dashboard/CLI or a write-enabled MCP session).
+2. **Resend account** still not created (P3 optional — system must work unconfigured; required before launch).
 3. Logo colour note: owner logo uses navy `#082B52` and teal `#00C6BE/#078B9B`; plan palette uses Ink `#0E1B2C` and Teal `#1F8A70` — decide in P2 whether to align UI tokens to the logo.
 4. Prices remain PROPOSED (old plan §1.1); any pricing copy stays placeholder until confirmed.
 5. Old-plan items not yet scheduled: services/case-studies content, SEO, GA4/Sentry, deploy — confirm scope at the P5 gate.
