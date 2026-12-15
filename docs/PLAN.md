@@ -1,5 +1,13 @@
 # TSS Website: Strategic Plan, Architecture and OpenCode Build Prompts
 
+> **SUPERSESSION NOTICE (2026-12-15):** `docs/IMPLEMENTATION.md` is the operative document
+> where the two conflict. Superseded items: Cal.com and the §3.5 conversion path (replaced by
+> a native booking-request system), the `leads`/`lead_events` tables (replaced by
+> `booking_requests` and `contact_inquiries`), phase numbering (see `docs/checkpoint.md`),
+> and the missing `/contact` route (now required). Still authoritative here: §1.1 pricing,
+> §2 rulebook, §3.6 design system, §3.7 security, §3.8 performance budget, §3.9 environments,
+> and the content/SEO/deploy phases not yet scheduled.
+
 Tech Strategy and Solutions (TSS) · Built from your landing page blueprint and your website plan.
 
 ## 1. Read this first

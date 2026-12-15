@@ -1,46 +1,50 @@
 # Checkpoint
 
-State of the project so a new session can resume. Rulebook: `AGENTS.md`. Plan: `docs/PLAN.md`.
+State of the project so a new session can resume. Rulebook: `AGENTS.md`. Operative plan: `docs/IMPLEMENTATION.md`. Reference plan: `docs/PLAN.md`.
 
-**Current phase:** Phase 0 (foundation) — commit `phase-0: foundation` on branch `phase-0`, awaiting gate approval.
+**Current phase:** Phase 1 (repository audit) complete — deliverable `docs/audit.md`. Phase 2 (brand + shared configuration + design system/shell) plan presented, awaiting approval.
 **Last updated:** 2026-12-15
+
+## Adopted phase sequence (approved by owner)
+
+1. **P1 — Repository audit** ✅ done (`docs/audit.md`).
+2. **P2 — Brand and shared configuration** + design system and layout shell (old plan Phase 1 merged in): `src/` move, `src/config/site.ts`, `Logo` (owner-supplied SVG), favicon, tokens/fonts, nav/footer/mobile bar, component set, `/styleguide`.
+3. **P3 — Contact and booking modules**: `/contact`, `/book`, `services` + `booking_requests` + `contact_inquiries` migrations with RLS, Zod server actions, optional Resend (save-first/send-second).
+4. **P4 — Administration**: Supabase Auth, booking/inquiry management (approve/reschedule/reject, notes, confirmed date/time), server-side authorization.
+5. **P5 — Testing and production readiness**: acceptance criteria from `docs/IMPLEMENTATION.md` §10.
+6. Content pages, SEO, security audit, deploy (old plan) — scope to be confirmed at the P5 gate.
+
+## Key decisions (details in `docs/decisions.md`)
+
+- `docs/IMPLEMENTATION.md` supersedes the old plan on: Cal.com (dropped → native booking), `leads` tables (dropped → `booking_requests` + `contact_inquiries`), `/contact` (required, never redirected to `/book`), phase numbering.
+- Brand: **Tech Strategy Solution (TSS)** — exactly as written in the owner's config and logo title.
+- Contact facts (supplied, real): WhatsApp +254714965716, techstrategysolution@gmail.com, Kitengela, Kajiado, Kenya.
+- `src/` layout move (Option A) adopted so `src/config/site.ts` matches the instructions; `@/*` imports preserved via tsconfig.
 
 ## What exists
 
-- Next.js 16.5.1 App Router scaffold (TypeScript strict, Tailwind 4.3.5, ESLint 10, Turbopack), created with `create-next-app` and moved into this folder (the folder name has spaces, which `create-next-app` rejects, so it was scaffolded in a temp dir).
-- pnpm 12.23.0 lockfile; all dependency versions pinned exact (rulebook rule 8, versions in `docs/decisions.md`).
-- shadcn/ui initialized (`components.json`, base-nova preset, `components/ui/button.tsx`, `lib/utils.ts`).
-- Libraries: lucide-react, motion, react-hook-form, zod, @hookform/resolvers; dev: vitest + coverage, @playwright/test, prettier + tailwind plugin.
-- Docs: `docs/PLAN.md` (copy of the plan), `AGENTS.md` (rulebook), `docs/decisions.md`, this file, `README.md`.
-- `.env.example` (names only), `.github/workflows/ci.yml`, security headers in `next.config.ts`, `app/api/health/route.ts`, `vitest.config.ts` + one unit test, `playwright.config.ts`.
-
-## Verification status
-
-- Local: lint, format check, typecheck, unit tests and build all pass from a clean state (`rm -rf .next` then the full CI sequence).
-- **GitHub CI: GREEN** — run [49542469937](https://github.com/techstrategysolution-prog/TSS-Website/actions/runs/49542469937) on branch `phase-0`: install → lint → format check → typecheck → unit tests → build → dependency audit, all ✓ (25s).
-- `/api/health` verified against the production build: 200 `{"status":"ok"}` with all security headers; `/` returns 200.
+- Next.js 16.5.1 App Router scaffold, TypeScript strict, Tailwind 4.3.5, pnpm 12.23.0, Node 22, all deps pinned exact.
+- shadcn/ui initialized (base-nova, `Button`); security headers; `/api/health` + unit test; Playwright config (browsers not yet installed); CI green on GitHub (`origin` = techstrategysolution-prog/TSS-Website, public).
+- Docs: `PLAN.md` (supersession banner), `IMPLEMENTATION.md`, `AGENTS.md`, `audit.md`, `decisions.md`, this file, `README.md`.
+- **Owner-supplied, uncommitted:** `public/TSS-Tech-Strategy-Solution-Logo.svg`, `public/TSS-Favicon.svg`, `app/TSS-Favicon.svg` (inert copy), scaffold `favicon.ico` + `public/*.svg` deleted by owner. Adopt in P2 (see audit §2).
 
 ## Git
 
-- Repo initialised with `git init -b main`; the Phase 0 work sits on branch `phase-0`, commit `phase-0: foundation`.
-- `main` has no commits yet — it is created by merging `phase-0` after the Phase 0 gate is approved (rulebook rule 2).
-- Remote `origin` → `https://github.com/techstrategysolution-prog/TSS-Website.git` (public, authenticated as `techstrategysolution-prog`).
+- `main` = `phase-0` history (Phase 0 approved and merged). Branch `phase-1` is checked out; commits: `phase-1: …`.
+- Remote `origin` → `https://github.com/techstrategysolution-prog/TSS-Website.git` (public, authenticated as `techstrategysolution-prog`). CI green on every push.
 
-## Open questions for the human (blockers noted)
+## Open items
 
-1. **[blocks Phase 3]** The source "TSS website plan" copy (nine home sections, three pillars, ten services, section 14) is not in the repo. Where is it?
-2. ~~**[blocks Phase 0 gate evidence]** No GitHub remote~~ — **resolved**: remote `origin` = `https://github.com/techstrategysolution-prog/TSS-Website.git` (public), authenticated as `techstrategysolution-prog`, CI green.
-3. Prices are PROPOSED — seeds in Phase 2 must stay marked TODO until confirmed.
-4. VAT: included or excluded? (Must be identical everywhere.)
-5. About-page people and real photos — not decided.
-6. WhatsApp number, Cal.com account/booking URL, Resend/Sentry/GA4/Clarity accounts — none exist yet (block Phases 4 and 6).
-7. Two sample case studies — content not supplied (placeholders used until then).
-8. `/contact` route conflict: Phase 1 nav lists "Contact" but plan section 3.2 has no `/contact` route.
-9. Admin MFA (plan 3.7) — undecided, affects Phase 5.
+1. **[blocks P3]** Supabase project must be created by the owner; need `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` in `.env.local` (never committed).
+2. **[optional P3, required for launch]** Resend account + key; system must work while unconfigured.
+3. Logo colour note: owner logo uses navy `#082B52` and teal `#00C6BE/#078B9B`; plan palette uses Ink `#0E1B2C` and Teal `#1F8A70` — decide in P2 whether to align UI tokens to the logo.
+4. Prices remain PROPOSED (old plan §1.1); any pricing copy stays placeholder until confirmed.
+5. Old-plan items not yet scheduled: services/case-studies content, SEO, GA4/Sentry, deploy — confirm scope at the P5 gate.
 
-## Next steps (Phase 1: design system and layout shell)
+## Next steps (Phase 2, after approval)
 
-1. Read `AGENTS.md` + `docs/PLAN.md` section 3.6.
-2. PLAN: design tokens, components, accessibility rules → wait for approval.
-3. BUILD: Tailwind theme (Ink/Paper/Stone/Slate/Amber/Teal), self-hosted Fraunces + Inter via `next/font/local` (replacing the scaffold's Geist Google fonts in `app/layout.tsx`), layout shell, reusable components, `/styleguide` route.
-4. Install Playwright browsers (`pnpm exec playwright install --with-deps chromium`) — not yet done.
+1. Move `app/`, `components/`, `lib/` → `src/`; update tsconfig paths; full verify.
+2. `src/config/site.ts` with the owner's exact config.
+3. `Logo` component using the supplied SVG (swap-friendly), wire `app/icon.svg` favicon, real metadata title/description.
+4. Design tokens (plan §3.6 palette + contrast rules), self-hosted Fraunces/Inter, layout shell (nav/footer/mobile CTA bar), component set, `/styleguide` (dev-only, noindex).
+5. Verify: lint, format, typecheck, test, build, Playwright smoke at 375/1280 (install chromium), contrast table. Commit `phase-2: …`, gate review on owner's phone.
