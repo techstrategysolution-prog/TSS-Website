@@ -16,18 +16,20 @@ State of the project so a new session can resume. Rulebook: `AGENTS.md`. Plan: `
 
 ## Verification status
 
-Lint, typecheck, unit tests and build were run locally and passed (output in the Phase 0 gate response). CI on GitHub has **not** been run: no remote repository exists yet.
+- Local: lint, format check, typecheck, unit tests and build all pass from a clean state (`rm -rf .next` then the full CI sequence).
+- **GitHub CI: GREEN** — run [49542469937](https://github.com/techstrategysolution-prog/TSS-Website/actions/runs/49542469937) on branch `phase-0`: install → lint → format check → typecheck → unit tests → build → dependency audit, all ✓ (25s).
+- `/api/health` verified against the production build: 200 `{"status":"ok"}` with all security headers; `/` returns 200.
 
 ## Git
 
 - Repo initialised with `git init -b main`; the Phase 0 work sits on branch `phase-0`, commit `phase-0: foundation`.
 - `main` has no commits yet — it is created by merging `phase-0` after the Phase 0 gate is approved (rulebook rule 2).
-- No remote exists yet (open question 2).
+- Remote `origin` → `https://github.com/techstrategysolution-prog/TSS-Website.git` (public, authenticated as `techstrategysolution-prog`).
 
 ## Open questions for the human (blockers noted)
 
 1. **[blocks Phase 3]** The source "TSS website plan" copy (nine home sections, three pillars, ten services, section 14) is not in the repo. Where is it?
-2. **[blocks Phase 0 gate evidence]** No GitHub remote — CI cannot run until a repo exists (name? public/private?).
+2. ~~**[blocks Phase 0 gate evidence]** No GitHub remote~~ — **resolved**: remote `origin` = `https://github.com/techstrategysolution-prog/TSS-Website.git` (public), authenticated as `techstrategysolution-prog`, CI green.
 3. Prices are PROPOSED — seeds in Phase 2 must stay marked TODO until confirmed.
 4. VAT: included or excluded? (Must be identical everywhere.)
 5. About-page people and real photos — not decided.

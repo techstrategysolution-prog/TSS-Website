@@ -40,6 +40,9 @@ next 16.5.1 · react/react-dom 19.3.1 · tailwindcss 4.3.5 · @supabase/supabase
 
 ### Process
 
+- **CI typecheck failure fixed (run 49542056568):** `tsc` ran before `next build`, so the Next 16 generated global `LayoutProps` (emitted into `.next/types` by dev/build) did not exist on a fresh checkout. Fix: `typecheck` script is now `next typegen && tsc --noEmit`, so it is self-sufficient anywhere. Root cause only reproduced in CI because local `.next/` already existed — the clean-state re-run (`rm -rf .next`) is now part of verification.
+- **GitHub Actions majors bumped:** checkout v4→v7, setup-node v4→v7, pnpm/action-setup v4→v6 — v4 actions run on the deprecated Node 20 runtime and emitted deprecation annotations.
+
 - Branch model: `main` holds the scaffold baseline; `phase-N` branches hold phase work; merge to `main` only after that gate is approved (rulebook rule 2).
 - The original plan document is left untouched at the repo root and **copied** to `docs/PLAN.md` (copy, not move).
 - `AGENTS.md` keeps the two auto-generated Next.js blocks (re-added by `next dev`) and appends the rulebook from plan section 2.
