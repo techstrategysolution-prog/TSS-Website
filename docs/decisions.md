@@ -1,0 +1,46 @@
+# Decisions
+
+Why, not what. Newest first. Rulebook: `AGENTS.md`.
+
+## 2026-12-15 — Phase 0: foundation
+
+### Toolchain
+
+| Decision                                                               | Why                                                                                                                                                                                  |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **pnpm 12.23.0** as package manager (not npm)                          | Installed on the machine, strict `node_modules` catches phantom dependencies early, lockfile is `pnpm-lock.yaml`.                                                                    |
+| **Node 22** (`.nvmrc`, `engines >=22.12`)                              | Installed: v22.23.1. Vitest 5 requires Node ≥22.12; Playwright officially supports 22.x. LTS line.                                                                                   |
+| **TypeScript pinned 5.9.3, not 7.0.2**                                 | Latest TS is 7.0.2 (new native compiler), but `eslint-config-next@16.5.1` peer range is `>=4.8.4 <6.1.0`. Staying on the proven 5.9.x line. Revisit when Next supports TS 7.         |
+| **ESLint pinned 10.17.0** (scaffold default), not 9.x as first planned | `create-next-app@16.5.1` ships ESLint 10 and `eslint-config-next` peers allow `>=9.0.0`. Followed the official template over the earlier conservative plan; recorded as a deviation. |
+| **@types/node pinned 22.20.8**                                         | Matches the Node 22 runtime instead of the 26.x latest types.                                                                                                                        |
+| **Tailwind 4.3.5 + @tailwindcss/turbopack 4.3.5**                      | Next 16 uses the Turbopack CSS loader (not `@tailwindcss/postcss`). Official docs show Tailwind v4.3; both packages pinned to the same patch.                                        |
+
+### Versions verified (2026-12-15, npm registry + official docs)
+
+next 16.5.1 · react/react-dom 19.3.1 · tailwindcss 4.3.5 · @supabase/supabase-js 2.120.0 · @supabase/ssr 0.12.7 (both Phase 2) · vitest 5.1.2 · @playwright/test 1.66.0 · typescript 5.9.3 · eslint 10.17.0 · eslint-config-next 16.5.1 · prettier 3.10.3 · lucide-react 1.92.0 · motion 15.0.2 · react-hook-form 7.93.0 · zod 4.6.7 · @hookform/resolvers 7.0.20 · shadcn CLI 4.24.1.
+
+### Libraries added in Phase 0 — why, weight, alternative
+
+| Library                                                  | Why                                                                                                                     | Approx. weight                                               | Alternative                                                                                                                              |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| motion 15.0.2                                            | Plan section 3.6 requires scroll fade that respects `prefers-reduced-motion`. Used only by a `FadeIn` wrapper.          | ~12–15 KB gz, tree-shaken; only the fade feature is imported | Plain CSS `animation-timeline: scroll()` (inconsistent browser support) or IntersectionObserver hand-rolled (~1 KB but maintenance cost) |
+| react-hook-form 7.93.0 + zod 4.6.7 + @hookform/resolvers | Rulebook rule 4: Zod validation on the server; RHF gives uncontrolled forms with low re-render cost for the /book flow. | ~9 KB + ~13 KB gz                                            | Form libraries with built-in schemas (react-final-form: smaller but less maintained)                                                     |
+| lucide-react 1.92.0                                      | Icon set for UI; tree-shakes to <1 KB per icon.                                                                         | ~0.6 KB/icon                                                 | Inline SVGs (zero dependency but manual maintenance)                                                                                     |
+| shadcn/ui (base-nova preset, radix/base-ui primitives)   | Plan mandates shadcn/ui for admin; components are copied into the repo so they are editable.                            | Only the primitives actually imported are bundled            | Hand-rolled components (more code to own) or a packaged library like Mantine (heavier, harder to restyle)                                |
+
+### Environment
+
+- `.env.example` created with names only; `.env*` is gitignored with an explicit `!.env.example` exception.
+- WhatsApp number and Cal.com booking URL live in the `site_settings` table (plan 3.5), not in env vars.
+
+### Security headers
+
+- Added in `next.config.ts`: HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`, `Cross-Origin-Opener-Policy`.
+- **CSP deferred to Phase 4/8** (deviation from plan 3.7, which lists CSP among Phase 0-era controls): a real CSP needs nonce middleware for Next.js inline bootstrap scripts, plus the exact origins for Cal.com, GA4, Sentry and Resend, which are only known from Phase 4/6. Shipping a guess now would either break the site or be theatre. `X-Frame-Options` covers clickjacking meanwhile.
+
+### Process
+
+- Branch model: `main` holds the scaffold baseline; `phase-N` branches hold phase work; merge to `main` only after that gate is approved (rulebook rule 2).
+- The original plan document is left untouched at the repo root and **copied** to `docs/PLAN.md` (copy, not move).
+- `AGENTS.md` keeps the two auto-generated Next.js blocks (re-added by `next dev`) and appends the rulebook from plan section 2.
+- Plan doc and AGENTS.md are excluded from Prettier so the client's original file is never reformatted.

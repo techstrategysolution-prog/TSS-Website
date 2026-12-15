@@ -1,0 +1,7 @@
+allowBuilds:
+  sharp: false
+  unrs-resolver: false
+minimumReleaseAgeExclude:
+  - lucide-react@1.92.0
+  - "@hookform/resolvers@7.0.20"
+  - "@types/react@19.3.4"

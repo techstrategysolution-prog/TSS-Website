@@ -1,0 +1,11 @@
+# The source plan document is the client's original file — never reformat it.
+TSS Website Strategic Plan*.md
+docs/PLAN.md
+AGENTS.md
+
+node_modules
+.next
+pnpm-lock.yaml
+coverage
+test-results
+playwright-report
