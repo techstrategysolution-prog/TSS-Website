@@ -2,13 +2,13 @@
 
 State of the project so a new session can resume. Rulebook: `AGENTS.md`. Operative plan: `docs/IMPLEMENTATION.md`. Reference plan: `docs/PLAN.md`.
 
-**Current phase:** Phase 2 (brand + shared configuration + design system/shell) BUILT — awaiting owner gate review (`/styleguide` on phone) before merge to `main`.
+**Current phase:** Phase 2 ✅ **approved and merged to `main`** (2026-12-16). Phase 3 (contact + booking modules) plan presented, awaiting approval.
 **Last updated:** 2026-12-16
 
 ## Adopted phase sequence (approved by owner)
 
 1. **P1 — Repository audit** ✅ done (`docs/audit.md`).
-2. **P2 — Brand and shared configuration** + design system and layout shell ✅ built (branch `phase-2`, gate pending): `src/` move, `src/config/site.ts`, `Logo` (owner SVG), `icon.svg` favicon, tokens/fonts, nav/footer/mobile bar, component set, 9 stub routes, `/styleguide`, home hero.
+2. **P2 — Brand and shared configuration** + design system and layout shell ✅ **approved & merged to `main`** (2026-12-16): `src/` move, `src/config/site.ts`, `Logo` (owner SVG), `icon.svg` favicon, tokens/fonts, nav/footer/mobile bar, component set, 9 stub routes, `/styleguide`, home hero.
 3. **P3 — Contact and booking modules**: `/contact`, `/book`, `services` + `booking_requests` + `contact_inquiries` migrations with RLS, Zod server actions, optional Resend (save-first/send-second).
 4. **P4 — Administration**: Supabase Auth, booking/inquiry management (approve/reschedule/reject, notes, confirmed date/time), server-side authorization.
 5. **P5 — Testing and production readiness**: acceptance criteria from `docs/IMPLEMENTATION.md` §10.
@@ -43,7 +43,7 @@ State of the project so a new session can resume. Rulebook: `AGENTS.md`. Operati
 
 ## Git
 
-- `main` = phase-0 history (approved). Branch `phase-1` pushed (audit + Supabase wiring, CI green). Branch `phase-2` checked out, commits `phase-2: …`, push pending for the final Phase 2 commit.
+- `main` = phase-0 → phase-1 → phase-2 history (all gates approved; Phase 2 merged 2026-12-16 as `c9af504`). Branch `phase-3` to be created for the next phase.
 - Remote `origin` → `https://github.com/techstrategysolution-prog/TSS-Website.git` (PUBLIC — never commit secrets). CI green on every push to `main` and `phase-*`.
 
 ## Open items
@@ -54,8 +54,8 @@ State of the project so a new session can resume. Rulebook: `AGENTS.md`. Operati
 4. Old-plan items not yet scheduled: nine-section home content, services/case-studies copy, legal pages, SEO/OG images, GA4/Sentry, deploy — confirm scope at the P5 gate.
 5. Playwright browsers are installed locally only; CI runs unit tests only (E2E in CI = optional P5 item, needs browser install step).
 
-## Next steps (Phase 3, after gate approval)
+## Next steps (Phase 3, after plan approval)
 
-1. Owner reviews `/styleguide` + home + mobile menu on phone (375 px), then approve → merge `phase-2` to `main`.
-2. P3 plan (to be written and approved before any code): Zod schemas, `services`/`booking_requests`/`contact_inquiries` migrations + RLS, server actions (anon INSERT via server op, no anon SELECT), `/contact` + `/book` forms, optional Resend save-first/send-second, rate limiting/honeypot.
-3. Decide how migrations land: Supabase CLI local dev vs dashboard SQL (MCP is read-only).
+1. ~~Owner gate review of `/styleguide` + merge to `main`~~ ✅ done 2026-12-16.
+2. P3 plan (presented 2026-12-16, awaiting approval): Zod schemas, `services`/`booking_requests`/`contact_inquiries` migrations + RLS, server actions (service-role on server, anon deny-all), `/contact` + `/book` forms, optional Resend save-first/send-second, honeypot/time-trap/rate cap, tests.
+3. Decide how migrations land: Supabase CLI versioned migrations vs dashboard SQL (MCP is read-only) — plan question 1.
