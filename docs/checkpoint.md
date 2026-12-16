@@ -2,7 +2,7 @@
 
 State of the project so a new session can resume. Rulebook: `AGENTS.md`. Operative plan: `docs/IMPLEMENTATION.md`. Reference plan: `docs/PLAN.md`.
 
-**Current phase:** Phase 4 (administration) built on branch `phase-4` — checks green, awaiting owner gate.
+**Current phase:** Phase 4 (administration) **approved by owner 2026-12-16** and merged to `main`. Next: Phase 5 (testing and production readiness) — plan awaiting owner approval.
 **Last updated:** 2026-12-16
 
 ## Adopted phase sequence (approved by owner)
@@ -70,7 +70,7 @@ State of the project so a new session can resume. Rulebook: `AGENTS.md`. Operati
 
 ## Git
 
-- `main` = phase-0 → phase-1 → phase-2 history (all gates approved; Phase 2 merged 2026-12-16 as `c9af504`). Phase 3 gate approved by owner 2026-12-16; `phase-3` not yet merged to `main`. Branch `phase-4` holds the admin work, awaiting its gate.
+- `main` holds all approved work: phase-0 → phase-1 → phase-2 → phase-3 → phase-4. Phase 2 merged as `c9af504`; Phase 3 merged as `e91529d`; Phase 4 gate approved by owner 2026-12-16, merged to `main`.
 - Remote `origin` → `https://github.com/techstrategysolution-prog/TSS-Website.git` (PUBLIC — never commit secrets). CI green on every push to `main` and `phase-*`.
 - Supabase CLI 3.6.0 is linked (`supabase link --project-ref aihrxvlhvopzbkjmrfkc`, already authenticated); migrations apply with `supabase db push --remote --yes` (agent-mode consent flag).
 
@@ -86,9 +86,8 @@ State of the project so a new session can resume. Rulebook: `AGENTS.md`. Operati
 8. **Admin panel is new UI that the owner has not looked at** — check `/admin/login`, `/admin/bookings`, `/admin/inquiries`, `/admin/services` on desktop and phone after signing in.
 9. **Status-change emails** include both plain text and minimal HTML; delivery not tested (no Resend key).
 
-## Next steps (Phase 4 gate → Phase 5)
+## Next steps (Phase 5)
 
-1. Owner manual pass: sign in at `/admin/login`, approve/reschedule/reject a test booking, change an inquiry status, edit a service row.
-2. Approve Phase 4 → merge `phase-4` (and `phase-3`) to `main`.
-3. Phase 5 — Testing and production readiness: acceptance criteria from `docs/IMPLEMENTATION.md` §10, including notification-failure handling and mobile checks.
-4. Content phases (home nine sections, case studies, legal) still blocked on receiving the "TSS website plan" content — `/services` and its detail pages are now live content.
+1. Owner manual pass on the admin panel (still open): sign in at `/admin/login`, approve/reschedule/reject a test booking, change an inquiry status, edit a service row.
+2. Phase 5 — Testing and production readiness: plan in `docs/phase5-plan.md`; acceptance criteria from `docs/IMPLEMENTATION.md` §10, including notification-failure handling and mobile checks.
+3. Content phases (home nine sections, case studies, legal) still blocked on receiving the "TSS website plan" content — `/services` and its detail pages are now live content.
