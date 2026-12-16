@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { allServices, GENERAL_INQUIRY_ID } from "@/data/services";
 import { todayInNairobi } from "@/lib/dates";
 import {
   bookingSchema,
@@ -15,12 +16,12 @@ const validContact = {
   fullName: "Jane Wanjiku",
   email: "jane@example.com",
   phone: "+254712345678",
-  service: "General inquiry",
+  service: GENERAL_INQUIRY_ID,
   message: "We would like help with our website project.",
 };
 
 const validBooking = {
-  serviceId: "00000000-0000-4000-8000-000000000001",
+  serviceId: allServices[0]!.id,
   fullName: "Jane Wanjiku",
   email: "jane@example.com",
   phone: "+254712345678",
@@ -79,6 +80,31 @@ describe("contactSchema", () => {
     expect(result.success).toBe(true);
     if (result.success) expect(result.data).not.toHaveProperty("website");
   });
+
+  it("accepts every catalogue service id plus General inquiry", () => {
+    for (const id of [...allServices.map((s) => s.id), GENERAL_INQUIRY_ID]) {
+      expect(
+        contactSchema.safeParse({ ...validContact, service: id }).success,
+      ).toBe(true);
+    }
+  });
+
+  it("rejects a raw service name from the browser", () => {
+    // The server must not trust a name — only catalogue ids are accepted.
+    const result = contactSchema.safeParse({
+      ...validContact,
+      service: "Web Design & Development",
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it("rejects an unknown service id", () => {
+    const result = contactSchema.safeParse({
+      ...validContact,
+      service: "00000000-0000-4000-8000-000000000001",
+    });
+    expect(result.success).toBe(false);
+  });
 });
 
 describe("bookingSchema", () => {
@@ -123,6 +149,26 @@ describe("bookingSchema", () => {
       serviceId: "not-a-uuid",
     });
     expect(result.success).toBe(false);
+  });
+
+  it("accepts all ten catalogue service ids", () => {
+    for (const service of allServices) {
+      expect(
+        bookingSchema.safeParse({ ...validBooking, serviceId: service.id })
+          .success,
+      ).toBe(true);
+    }
+  });
+
+  it("rejects a well-formed uuid that is not in the catalogue", () => {
+    const result = bookingSchema.safeParse({
+      ...validBooking,
+      serviceId: "00000000-0000-4000-8000-000000000001",
+    });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues[0]?.message).toMatch(/available services/i);
+    }
   });
 });
 

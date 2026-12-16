@@ -103,3 +103,30 @@ next 16.5.1 · react/react-dom 19.3.1 · tailwindcss 4.3.5 · @supabase/supabase
 ### Testing
 
 - **E2E writes to the live project** (approved Q4): rows are tagged `[E2E TEST]` in `full_name` and removed by `node --env-file=.env.local scripts/cleanup-e2e.mjs` after every run. Cleanup also resets the per-IP rate cap — **always run cleanup before re-running the suite within the same hour**, or the 5/hour cap will fail the submit tests.
+
+## Service catalogue (pre-Phase-4, 2026-12-16)
+
+### Source of truth and data
+
+- **One catalogue at `src/data/services.ts`** (3 pillars, 10 services, verbatim approved descriptions) feeding the homepage section, `/services`, all ten `/services/[slug]` detail pages, the booking picker and the contact picker. No component hardcodes a service list anymore.
+- **UUID `id`s do double duty**: stable identifiers in code and foreign-key targets in the `services` table. Owner-approved (explicit question) — a versioned migration (`20261216150000_seed_services_catalogue.sql`) replaced the three `[PLACEHOLDER]` rows with the ten official services. **No schema change**; the rejected alternative was altering `booking_requests` to store slugs (migration + data loss of FK integrity for no gain).
+- **`getPublishedServices` (the DB fetch that fed both pickers) was deleted** — the pickers must use the central catalogue, so the fetch had no remaining consumers (rule 3: no unused code). The booking action still checks the `services` row exists and is published before insert, keeping FK integrity and an owner "unpublish" escape hatch.
+- **Contact stores a canonical name resolved server-side**: the form submits a catalogue id (or `general-inquiry`), Zod refuses raw names and unknown ids, and `contactServiceLabel()` maps the id to the display name before insert. The browser's string never reaches the database.
+
+### Preselection (`?service=<slug>`)
+
+- A hand-rolled `useServiceSlugParam()` built on `useSyncExternalStore` rather than `useSearchParams()`: Next requires `useSearchParams` behind `<Suspense>` on statically rendered pages, which would replace the whole form with a fallback for no-JS visitors. The hand-rolled hook keeps the form in the static HTML (prefill is pure progressive enhancement) and avoids `setState`-in-effect lint. Server snapshot is `""`, so there is no hydration mismatch.
+- Selection travels between relevant pages via explicit links: detail → `/book?service=…` and `/contact?service=…`, form success links, and `ServiceLink` (contact aside) which appends the current param.
+
+### Next 16 specifics hit during this work
+
+- **`instant = false` exported from the detail page**: Next 16.3's instant-navigation validation flagged `await params` outside `<Suspense>` ("URL data outside of Suspense" insight). The entire detail page derives from `params` and is fully prerendered per slug, so there is no URL-independent App Shell to share — the docs' sanctioned fix for that case is `export const instant = false` (segment opt-out; production still serves prerendered HTML).
+- **Soft-404 on unknown slugs in production**: with Cache Components, streamed responses start at 200 and `notFound()` streams afterwards, so `/services/<unknown>` can return **HTTP 200 with the not-found content**. This is documented framework behavior — Next injects `<meta name="robots" content="noindex">` into the streamed HTML (verified present), keeping the URL out of search results. Dev returns a true 404 (E2E asserts that). `dynamicParams = false` is _not available_ under Cache Components (docs), so the noindex mitigation is the intended path.
+- **Dev indicator collides with `role="status"`**: Next 16's "Rendering…" indicator also carries `role="status"`, breaking strict-mode status assertions. Success blocks now expose `data-testid="form-success"` and the E2E asserts on that.
+- **Parallel Playwright workers × dev compile contention**: the first client-side navigation to a detail route compiles it on demand; under load the RSC fetch outlasted the default 5 s `toHaveURL` timeout. Fixed with an explicit 15 s timeout on that one assertion (no config change).
+
+### Copy
+
+- Service titles/descriptions/offerings are verbatim from the approved catalogue (guarded by `tests/unit/catalogue.test.ts` against rewording).
+- Pillar descriptions, page intros, CTA and detail-page supporting copy were written fresh for this task — plain, specific, no buzzwords, no invented facts, no results/claims.
+- Icons: `lucide-react` (already a dependency, zero new libraries) — a `satisfies Record<ServiceIconName, LucideIcon>` map makes an unknown icon name a compile error.

@@ -31,10 +31,11 @@ State of the project so a new session can resume. Rulebook: `AGENTS.md`. Operati
 - Layout shell: sticky header (Logo, 5 nav links, Amber CTA), focus-trapped mobile menu (Escape/Tab-wrap verified), footer (contact facts from `siteConfig`), mobile bottom CTA bar (≥44px), skip link.
 - Design system: palette tokens (Ink=logo navy), type scale (H1 34→56, H2 26→38, body 17→18/1.6), self-hosted Fraunces 600 + Inter 400/600 (`src/app/fonts/`, 66 KB), `on-dark` focus/muted flips, reduced-motion rules.
 - Components: Container, Section (light/stone/dark), SectionHeading, Card, Badge (+Sample), Accordion (native details), FadeIn (motion, reduced-motion safe), Placeholder, Logo, MobileMenu, extended Button (`cta` size ≥44px).
-- Routes: `/` (hero + placeholder band), 9 stubs (services, how-we-work, packages, case-studies, privacy, terms, cookies — plus **real `/contact` and `/book` modules since Phase 3**), `/styleguide` (dev-only, 404s in production), `/api/health`.
-- **Phase 3 data layer:** Supabase migration `20261216120000_init_contact_booking.sql` applied to project `aihrxvlhvopzbkjmrfkc` — tables `services` (3 `[PLACEHOLDER]` published rows), `booking_requests`, `contact_inquiries`; RLS enabled everywhere, anon can only SELECT published services (live probes verified, direct inserts → `42501`).
-- **Phase 3 code:** `src/lib/supabase/{client,server}.ts` (server.ts behind `server-only`), `src/lib/validation/forms.ts` (Zod + honeypot + 2 s time-trap + `FormState`), `src/lib/security/limits.ts` (salted IP hash, 5/hour cap, fails open), `src/lib/email/resend.ts` (raw fetch, never throws, no-ops without key), `src/lib/actions/{contact,booking}.ts` (honeypot → Zod → time-trap → rate-cap → save → email), `src/lib/services.ts` (`"use cache"`, `cacheLife('hours')`, tag `services`), `src/lib/dates.ts` (Nairobi time), forms (`ContactForm`, `BookingForm`, `FormField`), `scripts/cleanup-e2e.mjs`.
-- Tests: 2 unit files (23 tests: schemas, traps, fieldErrors, Nairobi dates) + 9 E2E (3 shell + 6 forms).
+- Routes: `/` (hero + **real services section: 3 pillars / 10 cards** + placeholder band), 8 stubs (how-we-work, packages, case-studies, privacy, terms, cookies — plus **real `/services` pillar page, 10 `/services/[slug]` detail pages, `/contact`, `/book`**), `/styleguide` (dev-only, 404s in production), `/api/health`.
+- **Service catalogue (pre-Phase-4):** `src/data/services.ts` — single source of truth (3 pillars, 10 services, stable UUID ids, verbatim approved descriptions) feeding the homepage section, `/services`, all detail pages, and both form pickers. Seed migration `20261216150000_seed_services_catalogue.sql` applied: 10 official services published, 3 `[PLACEHOLDER]` rows deleted (anon REST probe confirmed 10 rows / 0 placeholders).
+- **Phase 3 data layer:** Supabase migration `20261216120000_init_contact_booking.sql` applied to project `aihrxvlhvopzbkjmrfkc` — tables `services`, `booking_requests`, `contact_inquiries`; RLS enabled everywhere, anon can only SELECT published services (live probes verified, direct inserts → `42501`).
+- **Phase 3 code:** `src/lib/supabase/{client,server}.ts` (server.ts behind `server-only`), `src/lib/validation/forms.ts` (Zod + honeypot + 2 s time-trap + `FormState` + **catalogue `serviceId`/`service` refines**), `src/lib/security/limits.ts` (salted IP hash, 5/hour cap, fails open), `src/lib/email/resend.ts` (raw fetch, never throws, no-ops without key), `src/lib/actions/{contact,booking}.ts` (honeypot → Zod → time-trap → rate-cap → save → email; **server-side catalogue validation + canonical name mapping**), `src/lib/dates.ts` (Nairobi time), forms (`ContactForm`, `BookingForm`, `FormField`, **`useServiceSlugParam`, `ServiceLink`**), `ServiceIcon`/`ServiceCard`, `scripts/cleanup-e2e.mjs`. (`src/lib/services.ts` deleted — pickers use the catalogue.)
+- Tests: 3 unit files (39 tests: schemas, traps, dates, **catalogue integrity**) + 3 E2E files (30 tests: shell, forms, **services**).
 - Docs: `PLAN.md` (supersession banner), `IMPLEMENTATION.md`, `AGENTS.md`, `audit.md`, `decisions.md`, this file, `README.md`.
 
 ## Verification (Phase 2, 2026-12-16)
@@ -51,6 +52,13 @@ State of the project so a new session can resume. Rulebook: `AGENTS.md`. Operati
 - Production smoke: `/`, `/contact`, `/book`, `/icon.svg`, `/api/health` → 200; `/styleguide` → 404; `/book` HTML contains the 3 placeholder services (baked at build).
 - **Lighthouse mobile (prod):** `/book` perf **94** · a11y 100 · BP 100 · SEO 100 (FCP/LCP 2.0 s, CLS 0, TBT 210 ms); `/contact` perf **93** (re-run of an 87 — variance, see decisions) · a11y 100 · BP 100 · SEO 100; 0 console errors on both.
 
+## Verification (service catalogue, 2026-12-16)
+
+- `lint` ✅ `format:check` ✅ `typecheck` ✅ `test` 39/39 ✅ `build` ✅ (24 routes: `/services` + all 10 detail slugs prerendered `○`, unknown slug = PPR `◐`) `playwright test` **30/30 ✅** (E2E rows deleted after every run).
+- **DB seed verified via anon REST:** 10 rows, 0 placeholders, all published.
+- **Prod smoke:** `/`, `/services`, 3 sampled detail routes, `/book`, `/contact` → 200; `/services/marketing-strategies` title = `Marketing Strategies | TSS`; unknown slug → not-found content with `noindex` (documented Cache Components streaming behavior, see decisions).
+- **Lighthouse mobile (prod):** `/services` perf **93** · a11y 100 · BP 100 · SEO 100 (LCP 2.5 s, CLS 0); detail page **96** on re-run (an 82 was single-run variance, TBT 580→180 ms); home perf **98** · a11y 100; 0 console errors on all.
+
 ## Git
 
 - `main` = phase-0 → phase-1 → phase-2 history (all gates approved; Phase 2 merged 2026-12-16 as `c9af504`). Branch `phase-3` holds the contact/booking work, awaiting its gate.
@@ -64,10 +72,10 @@ State of the project so a new session can resume. Rulebook: `AGENTS.md`. Operati
 3. Old-plan items not yet scheduled: nine-section home content, services/case-studies copy, legal pages, SEO/OG images, GA4/Sentry, deploy — confirm scope at the P5 gate.
 4. Playwright browsers are installed locally only; CI runs unit tests only (E2E in CI = optional P5 item, needs browser install step).
 5. **Rate cap gotcha:** E2E writes count against the 5/hour per-IP cap — run `node --env-file=.env.local scripts/cleanup-e2e.mjs` after every suite run (cleanup also zeroes the cap).
-6. Service rows are `[PLACEHOLDER]` — owner replaces them in the Supabase dashboard before launch (Phase 4 admin UI makes this easier).
+6. ~~Service rows are `[PLACEHOLDER]`~~ ✅ replaced by the 10 official services via seed migration 2026-12-16 (catalogue task); Phase 4 admin CRUD should edit these rows, not re-create them.
 
 ## Next steps (Phase 4, pending gate approval)
 
-1. ~~P3 build~~ ✅ done 2026-12-16, awaiting owner gate.
-2. Phase 4 per IMPLEMENTATION.md: auth (admin login), admin dashboard to review/approve/reschedule/reject bookings and triage inquiries, status emails to visitors (Resend), service CRUD replacing the placeholder rows, `site_settings`.
-3. Content phases (home nine sections, services, case studies, legal) still blocked on receiving the "TSS website plan" content.
+1. ~~P3 build~~ ✅ done 2026-12-16, awaiting owner gate. ~~Service catalogue~~ ✅ done 2026-12-16 (same gate).
+2. Phase 4 per IMPLEMENTATION.md: auth (admin login), admin dashboard to review/approve/reschedule/reject bookings and triage inquiries, status emails to visitors (Resend), **service CRUD over the 10 seeded catalogue rows**, `site_settings`.
+3. Content phases (home nine sections, case studies, legal) still blocked on receiving the "TSS website plan" content — `/services` and its detail pages are now live content.

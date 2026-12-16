@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 
 import { siteConfig } from "@/config/site";
+import { getServiceById } from "@/data/services";
 import { sendEmail } from "@/lib/email/resend";
 import { getRequestIp, hashIp, isRateCapped } from "@/lib/security/limits";
 import { createAdminClient } from "@/lib/supabase/server";
@@ -35,6 +36,17 @@ export async function submitBookingRequest(
       status: "error",
       message: "Please fix the highlighted fields and try again.",
       errors: fieldErrors(parsed.error),
+    };
+  }
+
+  // The schema validates the id against the central catalogue; resolve the
+  // canonical service (the name used for storage-side display and email).
+  const catalogueService = getServiceById(parsed.data.serviceId);
+  if (!catalogueService) {
+    return {
+      status: "error",
+      message: "Please choose a valid service and try again.",
+      errors: { serviceId: ["Choose one of the available services."] },
     };
   }
 
@@ -102,7 +114,7 @@ export async function submitBookingRequest(
     text: [
       "A new booking request arrived on the TSS website:",
       "",
-      `Service: ${service.name}`,
+      `Service: ${catalogueService.title}`,
       `Preferred: ${parsed.data.preferredDate} at ${parsed.data.preferredTime}`,
       `Name: ${parsed.data.fullName}`,
       `Email: ${parsed.data.email}`,

@@ -7,25 +7,28 @@ import {
   FormField,
   inputStyles,
 } from "@/components/forms/FormField";
+import { useServiceSlugParam } from "@/components/forms/useServiceSlugParam";
 import { buttonVariants } from "@/components/ui/button";
 import { submitContactInquiry } from "@/lib/actions/contact";
 import { siteConfig } from "@/config/site";
+import { contactServiceOptions, getServiceBySlug } from "@/data/services";
 import { initialFormState } from "@/lib/validation/forms";
 import { cn } from "cn";
 
-type ServiceOption = { name: string };
-
 /**
- * Contact inquiry form. Validation happens in the server action (Zod);
- * this component renders exactly the errors it returns. Hidden traps:
- * `renderedAt` timestamp (min-fill-time) and a honeypot field.
+ * Contact inquiry form. Validation happens in the server action (Zod,
+ * against the central service catalogue); this component renders exactly
+ * the errors it returns. Hidden traps: `renderedAt` timestamp (min-fill-time)
+ * and a honeypot field. A `?service=<slug>` param preselects the interest.
  */
-export function ContactForm({ services }: { services: ServiceOption[] }) {
+export function ContactForm() {
   const [state, formAction, pending] = useActionState(
     submitContactInquiry,
     initialFormState,
   );
   const renderedAtRef = useRef<HTMLInputElement>(null);
+  const serviceRef = useRef<HTMLSelectElement>(null);
+  const serviceSlug = useServiceSlugParam();
 
   // Stamp the render time imperatively (no setState in effect, no hydration
   // mismatch); the server compares this against submit time.
@@ -33,22 +36,37 @@ export function ContactForm({ services }: { services: ServiceOption[] }) {
     if (renderedAtRef.current) renderedAtRef.current.value = String(Date.now());
   }, []);
 
+  // Prefill the service of interest from ?service=<slug> (progressive
+  // enhancement — the form works fine without it).
+  useEffect(() => {
+    if (!serviceSlug || !serviceRef.current) return;
+    const service = getServiceBySlug(serviceSlug);
+    if (service) serviceRef.current.value = service.id;
+  }, [serviceSlug]);
+
+  const withService = (path: string) =>
+    serviceSlug ? `${path}?service=${encodeURIComponent(serviceSlug)}` : path;
+
   if (state.status === "success") {
     return (
       <div
         role="status"
+        data-testid="form-success"
         className="border-teal-text/40 bg-teal-text/10 rounded-lg border p-6"
       >
         <h3 className="text-ink text-lg font-semibold">Message sent</h3>
         <p className="text-body text-slate mt-2">{state.message}</p>
         <div className="mt-5 flex flex-wrap gap-3">
           <a
-            href="/contact"
+            href={withService("/contact")}
             className={cn(buttonVariants({ variant: "outline", size: "cta" }))}
           >
             Send another message
           </a>
-          <a href="/book" className={cn(buttonVariants({ size: "cta" }))}>
+          <a
+            href={withService("/book")}
+            className={cn(buttonVariants({ size: "cta" }))}
+          >
             Book a discovery call
           </a>
         </div>
@@ -136,14 +154,19 @@ export function ContactForm({ services }: { services: ServiceOption[] }) {
         errors={errors?.service}
       >
         {(control) => (
-          <select {...control} name="service" required className={inputStyles}>
+          <select
+            {...control}
+            ref={serviceRef}
+            name="service"
+            required
+            className={inputStyles}
+          >
             <option value="">Choose a service…</option>
-            {services.map((service) => (
-              <option key={service.name} value={service.name}>
-                {service.name}
+            {contactServiceOptions().map((option) => (
+              <option key={option.id} value={option.id}>
+                {option.label}
               </option>
             ))}
-            <option value="General inquiry">General inquiry</option>
           </select>
         )}
       </FormField>

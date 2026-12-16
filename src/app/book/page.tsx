@@ -5,16 +5,13 @@ import { Card } from "@/components/ui/Card";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { siteConfig } from "@/config/site";
-import { getPublishedServices } from "@/lib/services";
 
 export const metadata: Metadata = {
   title: "Book a Discovery Call",
   description: `Request a free discovery call with ${siteConfig.fullName} — choose a service, preferred date and time. No account needed.`,
 };
 
-export default async function BookPage() {
-  const { services, failed } = await getPublishedServices();
-
+export default function BookPage() {
   return (
     <Section>
       <SectionHeading
@@ -25,45 +22,7 @@ export default async function BookPage() {
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div>
-          {failed ? (
-            <Card className="border-destructive/40">
-              <h2 className="text-ink text-base font-semibold">
-                Services are unavailable right now
-              </h2>
-              <p className="text-slate mt-2 text-sm">
-                We couldn&apos;t load the service list. Please WhatsApp us or
-                send a message on the contact page instead.
-              </p>
-              <div className="mt-4 flex flex-wrap gap-3">
-                <a
-                  href={siteConfig.contact.whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="bg-primary text-primary-foreground inline-flex min-h-[44px] items-center justify-center rounded-lg px-6 text-base font-semibold"
-                >
-                  WhatsApp us
-                </a>
-                <a
-                  href="/contact"
-                  className="border-border text-ink inline-flex min-h-[44px] items-center justify-center rounded-lg border px-6 text-base font-semibold"
-                >
-                  Contact page
-                </a>
-              </div>
-            </Card>
-          ) : services.length === 0 ? (
-            <Card>
-              <h2 className="text-ink text-base font-semibold">
-                No services published yet
-              </h2>
-              <p className="text-slate mt-2 text-sm">
-                The service list is being set up. Please check back shortly, or
-                WhatsApp us in the meantime.
-              </p>
-            </Card>
-          ) : (
-            <BookingForm services={services} />
-          )}
+          <BookingForm />
         </div>
 
         <aside>

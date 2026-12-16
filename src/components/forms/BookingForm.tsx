@@ -7,32 +7,32 @@ import {
   FormField,
   inputStyles,
 } from "@/components/forms/FormField";
+import { useServiceSlugParam } from "@/components/forms/useServiceSlugParam";
 import { buttonVariants } from "@/components/ui/button";
 import { submitBookingRequest } from "@/lib/actions/booking";
 import { todayInNairobi } from "@/lib/dates";
 import { siteConfig } from "@/config/site";
+import { allServices, getServiceBySlug } from "@/data/services";
 import { initialFormState } from "@/lib/validation/forms";
 import { cn } from "cn";
 
-type BookableService = {
-  id: string;
-  name: string;
-  summary: string | null;
-};
-
 /**
  * Native booking-request form (no external booking platform).
- * Flow: pick a service → preferred date/time → contact details → notes.
- * Validation and persistence happen in the server action; status starts
- * as `pending` and is confirmed by an admin in Phase 4.
+ * The picker is the central catalogue (all ten services). Flow: pick a
+ * service → preferred date/time → contact details → notes. Validation and
+ * persistence happen in the server action; status starts as `pending` and is
+ * confirmed by an admin in Phase 4. A `?service=<slug>` param (from a
+ * service detail page) preselects the service.
  */
-export function BookingForm({ services }: { services: BookableService[] }) {
+export function BookingForm() {
   const [state, formAction, pending] = useActionState(
     submitBookingRequest,
     initialFormState,
   );
+  const formRef = useRef<HTMLFormElement>(null);
   const renderedAtRef = useRef<HTMLInputElement>(null);
   const dateRef = useRef<HTMLInputElement>(null);
+  const serviceSlug = useServiceSlugParam();
 
   // Stamp the render time imperatively (no setState in effect, no hydration
   // mismatch); the server compares this against submit time. The date min is
@@ -42,10 +42,26 @@ export function BookingForm({ services }: { services: BookableService[] }) {
     if (dateRef.current) dateRef.current.min = todayInNairobi();
   }, []);
 
+  // Preselect the service from ?service=<slug> (progressive enhancement —
+  // the form works fine without it).
+  useEffect(() => {
+    if (!serviceSlug || !formRef.current) return;
+    const service = getServiceBySlug(serviceSlug);
+    if (!service) return;
+    const radio = formRef.current.querySelector<HTMLInputElement>(
+      `input[name="serviceId"][value="${service.id}"]`,
+    );
+    if (radio) radio.checked = true;
+  }, [serviceSlug]);
+
+  const withService = (path: string) =>
+    serviceSlug ? `${path}?service=${encodeURIComponent(serviceSlug)}` : path;
+
   if (state.status === "success") {
     return (
       <div
         role="status"
+        data-testid="form-success"
         className="border-teal-text/40 bg-teal-text/10 rounded-lg border p-6"
       >
         <h3 className="text-ink text-lg font-semibold">Request received</h3>
@@ -56,12 +72,15 @@ export function BookingForm({ services }: { services: BookableService[] }) {
         </p>
         <div className="mt-5 flex flex-wrap gap-3">
           <a
-            href="/book"
+            href={withService("/book")}
             className={cn(buttonVariants({ variant: "outline", size: "cta" }))}
           >
             Send another request
           </a>
-          <a href="/contact" className={cn(buttonVariants({ size: "cta" }))}>
+          <a
+            href={withService("/contact")}
+            className={cn(buttonVariants({ size: "cta" }))}
+          >
             Ask a question instead
           </a>
         </div>
@@ -72,7 +91,7 @@ export function BookingForm({ services }: { services: BookableService[] }) {
   const errors = state.errors;
 
   return (
-    <form action={formAction} noValidate className="space-y-6">
+    <form ref={formRef} action={formAction} noValidate className="space-y-6">
       <FormErrorBanner
         message={state.status === "error" ? state.message : undefined}
       />
@@ -97,7 +116,7 @@ export function BookingForm({ services }: { services: BookableService[] }) {
         />
       </div>
 
-      {/* Service picker */}
+      {/* Service picker — central catalogue */}
       <fieldset>
         <legend className="text-ink text-sm font-semibold">
           Choose a service{" "}
@@ -106,7 +125,7 @@ export function BookingForm({ services }: { services: BookableService[] }) {
           </span>
         </legend>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
-          {services.map((service) => (
+          {allServices.map((service) => (
             <label
               key={service.id}
               className="border-stone bg-paper hover:border-ink has-checked:border-ink has-checked:ring-ink/30 flex cursor-pointer gap-3 rounded-lg border p-4 has-checked:ring-2"
@@ -120,13 +139,11 @@ export function BookingForm({ services }: { services: BookableService[] }) {
               />
               <span>
                 <span className="text-ink block text-sm font-semibold">
-                  {service.name}
+                  {service.title}
                 </span>
-                {service.summary && (
-                  <span className="text-slate mt-1 block text-sm">
-                    {service.summary}
-                  </span>
-                )}
+                <span className="text-slate mt-1 block text-sm">
+                  {service.description}
+                </span>
               </span>
             </label>
           ))}

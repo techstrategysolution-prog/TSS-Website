@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 
 import { siteConfig } from "@/config/site";
+import { contactServiceLabel } from "@/data/services";
 import { sendEmail } from "@/lib/email/resend";
 import { getRequestIp, hashIp, isRateCapped } from "@/lib/security/limits";
 import { createAdminClient } from "@/lib/supabase/server";
@@ -47,6 +48,11 @@ export async function submitContactInquiry(
   const ipHash = hashIp(await getRequestIp(requestHeaders));
   const admin = createAdminClient();
 
+  // The schema already proved the submitted id exists in the catalogue —
+  // resolve it to the canonical display name rather than storing whatever
+  // the browser sent.
+  const serviceName = contactServiceLabel(parsed.data.service);
+
   if (await isRateCapped(admin, "contact_inquiries", ipHash)) {
     return {
       status: "error",
@@ -59,7 +65,7 @@ export async function submitContactInquiry(
     full_name: parsed.data.fullName,
     email: parsed.data.email,
     phone: parsed.data.phone,
-    service: parsed.data.service,
+    service: serviceName,
     message: parsed.data.message,
     ip_hash: ipHash,
   });
@@ -83,7 +89,7 @@ export async function submitContactInquiry(
       `Name: ${parsed.data.fullName}`,
       `Email: ${parsed.data.email}`,
       `Phone: ${parsed.data.phone}`,
-      `Service of interest: ${parsed.data.service}`,
+      `Service of interest: ${serviceName}`,
       "",
       "Message:",
       parsed.data.message,

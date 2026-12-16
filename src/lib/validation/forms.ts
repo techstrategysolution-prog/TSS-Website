@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { GENERAL_INQUIRY_ID, isServiceId } from "@/data/services";
 import { todayInNairobi } from "@/lib/dates";
 
 /**
@@ -7,6 +8,9 @@ import { todayInNairobi } from "@/lib/dates";
  * (docs/IMPLEMENTATION.md §6). The server action is authoritative; the form
  * displays exactly the field errors the server returns (rulebook rule 4:
  * Zod on the server, always).
+ *
+ * Service fields validate against the central catalogue (src/data/services)
+ * — the server never trusts a service name or id the browser sends.
  */
 
 /** 7–20 chars: digits plus common separators, optional leading +. */
@@ -30,11 +34,15 @@ export const contactSchema = z.object({
       PHONE_REGEX,
       "Please enter a valid phone number (7–20 digits, + optional).",
     ),
+  // Catalogue service id, or the free-text "General inquiry" choice.
+  // A raw service name submitted by the browser fails this check.
   service: z
     .string()
     .trim()
-    .min(1, "Please choose a service of interest.")
-    .max(100),
+    .refine(
+      (value) => value === GENERAL_INQUIRY_ID || isServiceId(value),
+      "Please choose a service of interest.",
+    ),
   message: z
     .string()
     .trim()
@@ -43,7 +51,12 @@ export const contactSchema = z.object({
 });
 
 export const bookingSchema = z.object({
-  serviceId: z.uuid("Please choose a service."),
+  serviceId: z
+    .uuid("Please choose a service.")
+    .refine(
+      (value) => isServiceId(value),
+      "Please choose one of the available services.",
+    ),
   fullName: z
     .string()
     .trim()

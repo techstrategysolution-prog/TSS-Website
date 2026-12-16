@@ -60,8 +60,13 @@ test.describe("contact page", () => {
     );
     await page.getByRole("button", { name: "Send message" }).click();
 
-    await expect(page.getByRole("status")).toContainText("Message sent");
-    await expect(page.getByRole("status")).toContainText("received");
+    // Generous timeout: the server action runs against the live project and
+    // parallel workers can contend for the dev server.
+    await expect(page.getByTestId("form-success")).toContainText(
+      "Message sent",
+      { timeout: 15_000 },
+    );
+    await expect(page.getByTestId("form-success")).toContainText("received");
   });
 });
 
@@ -101,8 +106,11 @@ test.describe("booking page", () => {
     );
     await page.getByRole("button", { name: "Submit booking request" }).click();
 
-    await expect(page.getByRole("status")).toContainText("Request received");
-    await expect(page.getByRole("status")).toContainText("review");
+    await expect(page.getByTestId("form-success")).toContainText(
+      "Request received",
+      { timeout: 15_000 },
+    );
+    await expect(page.getByTestId("form-success")).toContainText("review");
   });
 
   test("rejects a submit with no service selected", async ({ page }) => {

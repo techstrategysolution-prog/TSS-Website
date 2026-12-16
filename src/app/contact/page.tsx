@@ -1,20 +1,19 @@
 import type { Metadata } from "next";
 
 import { ContactForm } from "@/components/forms/ContactForm";
+import { ServiceLink } from "@/components/forms/ServiceLink";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { siteConfig } from "@/config/site";
-import { getPublishedServices } from "@/lib/services";
 
 export const metadata: Metadata = {
   title: "Contact",
   description: `Contact ${siteConfig.fullName} — WhatsApp, email or the inquiry form. Based in ${siteConfig.contact.location}.`,
 };
 
-export default async function ContactPage() {
-  const { services } = await getPublishedServices();
+export default function ContactPage() {
   const { contact } = siteConfig;
 
   return (
@@ -27,7 +26,7 @@ export default async function ContactPage() {
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div>
-          <ContactForm services={services} />
+          <ContactForm />
         </div>
 
         <aside className="space-y-4">
@@ -69,12 +68,13 @@ export default async function ContactPage() {
               Prefer a specific service and time slot? Use the booking request
               page.
             </p>
-            <a
+            {/* ServiceLink keeps any ?service= param when hopping to /book */}
+            <ServiceLink
               href="/book"
               className="bg-primary text-primary-foreground mt-4 inline-flex min-h-[44px] items-center justify-center rounded-lg px-6 text-base font-semibold"
             >
               Book a free discovery call
-            </a>
+            </ServiceLink>
           </Card>
         </aside>
       </div>
