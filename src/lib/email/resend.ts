@@ -13,6 +13,7 @@ type SendEmailArgs = {
   to: string;
   subject: string;
   text: string;
+  html?: string;
 };
 
 export async function sendEmail(args: SendEmailArgs): Promise<boolean> {
@@ -36,6 +37,7 @@ export async function sendEmail(args: SendEmailArgs): Promise<boolean> {
         to: [args.to],
         subject: args.subject,
         text: args.text,
+        ...(args.html ? { html: args.html } : {}),
       }),
     });
 
