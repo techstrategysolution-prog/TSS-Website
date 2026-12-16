@@ -76,3 +76,30 @@ next 16.5.1 · react/react-dom 19.3.1 · tailwindcss 4.3.5 · @supabase/supabase
 - The original plan document is left untouched at the repo root and **copied** to `docs/PLAN.md` (copy, not move).
 - `AGENTS.md` keeps the two auto-generated Next.js blocks (re-added by `next dev`) and appends the rulebook from plan section 2.
 - Plan doc and AGENTS.md are excluded from Prettier so the client's original file is never reformatted.
+
+## Phase 3 — contact & booking (2026-12-16)
+
+### Schema delivery
+
+- **Versioned migrations via Supabase CLI** (`supabase/migrations/20261216120000_init_contact_booking.sql`, applied with `supabase db push --remote`), not dashboard SQL: schema history lives in git, is reviewable, and is replayable on a fresh project. The CLI's hosted-mutation consent was accepted under the Phase 3 plan approval (question 1). MCP stays read-only for queries/probes.
+- **RLS: `services` → anon SELECT only where `is_published`; `booking_requests`/`contact_inquiries` → zero policies** (default deny; only the service role, used inside server actions, can read/write). Verified with live anon probes: services 200/3 rows, direct inserts rejected `42501`.
+- **Data API exposure granted explicitly** in the migration — since 2026-10-30 new tables are not auto-exposed to PostgREST, so `grant usage/select/all` steps are part of the migration, and REST was probed after push.
+- **Seed = 3 clearly-marked `[PLACEHOLDER]` service rows** (plan Q2b): the `/book` form must render before the content phase exists, and rule 12 forbids inventing service names. Owner edits them in the dashboard.
+
+### Application architecture
+
+- **`server-only` added (rule 7):** ~1 KB marker package; importing it in `src/lib/supabase/server.ts` makes any accidental client-bundle import of the service-role key a hard build error. Alternative (a comment convention or ESLint no-restricted-imports) is advisory only — this fails the build instead.
+- **Email = raw `fetch` to Resend's REST API** (`src/lib/email/resend.ts`), not the `resend` SDK: one POST call needs no SDK (~50 KB+ for one request). The function never throws and returns `false` when `RESEND_API_KEY` is unset — save-first/send-second means an email failure can never lose a submission (IMPLEMENTATION.md §7).
+- **Mandatory action order: honeypot → Zod → time-trap → rate cap → SAVE → email.** The honeypot runs first (silent fake success for bots); the 2 s min-fill-time trap runs _after_ Zod so a fast human still gets real field errors instead of a confusing "success".
+- **Rate cap: 5 submissions/hour per `ip_hash`** (SHA-256 of client IP salted with the server-only secret — raw IPs are never stored). Fails _open_ on query error so a DB hiccup never blocks real visitors; logged instead.
+- **All date logic uses `Africa/Nairobi`** (`src/lib/dates.ts`, `en-CA` formatting) — the business is in Kitengela; "today" for the booking min-date and past-date validation is Nairobi time, not UTC.
+
+### Cache Components interactions (Next 16, `cacheComponents: true`)
+
+- **`getPublishedServices` is wrapped in `"use cache"` + `cacheLife("hours")` + `cacheTag("services")`.** Without an explicit cache scope the `/contact` and `/book` prerenders fail (`uncached or runtime data during prerendering`) because the function fetches over the network at build time. `hours` matches how often the service list changes; the tag lets the Phase 4 admin dashboard invalidate on publish. Rejected alternative: `force-dynamic` — it would fix the build by making both pages dynamic (slower, and against the plan's static-first performance goals).
+- **`new Date()` may not run during prerender in a client component** (`unstable value new Date()` build error). The booking form's `min` date and the honeypot timestamp are stamped imperatively via refs in `useEffect` — hydration-safe and correct at runtime; the server-side Zod past-date check remains the authority.
+- **Lighthouse note:** `/contact` scored 87 then 93 on identical re-runs — treat single mobile runs as ±5 variance; both runs had 0 console errors, CLS 0, a11y/BP/SEO 100.
+
+### Testing
+
+- **E2E writes to the live project** (approved Q4): rows are tagged `[E2E TEST]` in `full_name` and removed by `node --env-file=.env.local scripts/cleanup-e2e.mjs` after every run. Cleanup also resets the per-IP rate cap — **always run cleanup before re-running the suite within the same hour**, or the 5/hour cap will fail the submit tests.
