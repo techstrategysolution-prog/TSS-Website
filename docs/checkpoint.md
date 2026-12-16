@@ -2,7 +2,7 @@
 
 State of the project so a new session can resume. Rulebook: `AGENTS.md`. Operative plan: `docs/IMPLEMENTATION.md`. Reference plan: `docs/PLAN.md`.
 
-**Current phase:** Phase 2 ✅ **approved and merged to `main`** (2026-12-16). Phase 3 (contact + booking modules) plan presented, awaiting approval.
+**Current phase:** Phase 4 (administration) **approved by owner 2026-12-16** and merged to `main`. Next: Phase 5 (testing and production readiness) — plan awaiting owner approval.
 **Last updated:** 2026-12-16
 
 ## Adopted phase sequence (approved by owner)
@@ -59,23 +59,35 @@ State of the project so a new session can resume. Rulebook: `AGENTS.md`. Operati
 - **Prod smoke:** `/`, `/services`, 3 sampled detail routes, `/book`, `/contact` → 200; `/services/marketing-strategies` title = `Marketing Strategies | TSS`; unknown slug → not-found content with `noindex` (documented Cache Components streaming behavior, see decisions).
 - **Lighthouse mobile (prod):** `/services` perf **93** · a11y 100 · BP 100 · SEO 100 (LCP 2.5 s, CLS 0); detail page **96** on re-run (an 82 was single-run variance, TBT 580→180 ms); home perf **98** · a11y 100; 0 console errors on all.
 
+## Verification (Phase 4, 2026-12-16)
+
+- `format:check` ✅ `lint` ✅ `typecheck` ✅ `test` **53/53 ✅** (new `tests/unit/admin.test.ts`: 14 tests for admin Zod schemas, date formatting, status email templates + HTML escaping) `build` ✅ (all `/admin/*` and `/api/admin/*` routes `ƒ` dynamic; `/admin/login` static) `playwright admin.spec.ts` **7/7 ✅**.
+- **Migrations applied to remote:** `20261216160000_admin_and_settings.sql` (already applied by the earlier session) + new `20261216160100_admin_rls_is_admin.sql` (replaces broken `auth.users` policies with `public.is_admin()` SECURITY DEFINER helper).
+- **RLS probes (anon publishable key):** `booking_requests`, `contact_inquiries`, `site_settings` SELECT → `[]`; `site_settings` INSERT → 400 (no policy). `services` SELECT → 10 rows.
+- **Prod smoke:** `/` 200, `/admin/login` 200, `/admin/bookings` → 307 to `/admin/login?redirect=…`, `/api/admin/bookings` & `/api/admin/services` → 401, bad login body → 400, wrong credentials → 401.
+- Admin auth user exists in Supabase Auth: `techstrategysolution@gmail.com`, `app_metadata.role = admin`.
+- **Not verified:** signed-in admin UI flows (booking approve/reschedule/reject, inquiry status, service CRUD) and visitor status emails — no admin password available to the agent and `RESEND_API_KEY` is not set. Owner must run one manual pass.
+
 ## Git
 
-- `main` = phase-0 → phase-1 → phase-2 history (all gates approved; Phase 2 merged 2026-12-16 as `c9af504`). **Gate approved by owner 2026-12-16 ("i approve"): Phase 3 contact/booking + service catalogue are cleared for merge to `main` and for Phase 4 planning.**
+- `main` holds all approved work: phase-0 → phase-1 → phase-2 → phase-3 → phase-4. Phase 2 merged as `c9af504`; Phase 3 merged as `e91529d`; Phase 4 gate approved by owner 2026-12-16, merged to `main`.
 - Remote `origin` → `https://github.com/techstrategysolution-prog/TSS-Website.git` (PUBLIC — never commit secrets). CI green on every push to `main` and `phase-*`.
 - Supabase CLI 3.6.0 is linked (`supabase link --project-ref aihrxvlhvopzbkjmrfkc`, already authenticated); migrations apply with `supabase db push --remote --yes` (agent-mode consent flag).
 
 ## Open items
 
-1. **Resend account** still not created — P3 email path is designed to no-op without `RESEND_API_KEY` (verified: submissions succeed anyway); required before launch, plus domain verification for the `from` address.
+1. **Resend account** still not created — email path no-ops without `RESEND_API_KEY`; visitor status emails (approved/rescheduled/rejected) are wired to the same optional sender and will send once the key exists.
 2. Prices remain PROPOSED (old plan §1.1); pricing copy stays placeholder until confirmed.
 3. Old-plan items not yet scheduled: nine-section home content, services/case-studies copy, legal pages, SEO/OG images, GA4/Sentry, deploy — confirm scope at the P5 gate.
 4. Playwright browsers are installed locally only; CI runs unit tests only (E2E in CI = optional P5 item, needs browser install step).
 5. **Rate cap gotcha:** E2E writes count against the 5/hour per-IP cap — run `node --env-file=.env.local scripts/cleanup-e2e.mjs` after every suite run (cleanup also zeroes the cap).
-6. ~~Service rows are `[PLACEHOLDER]`~~ ✅ replaced by the 10 official services via seed migration 2026-12-16 (catalogue task); Phase 4 admin CRUD should edit these rows, not re-create them.
+6. ~~Service rows are `[PLACEHOLDER]`~~ ✅ replaced by the 10 official services via seed migration 2026-12-16.
+7. **Public pages still read the static catalogue `src/data/services.ts`, not the `services` table** — Phase 4 admin service edits change the DB rows (and are reflected in booking/inquiry records) but do not change the public `/services` pages or form pickers yet. Decide at the P5 gate whether to switch public rendering to DB reads.
+8. **Admin panel is new UI that the owner has not looked at** — check `/admin/login`, `/admin/bookings`, `/admin/inquiries`, `/admin/services` on desktop and phone after signing in.
+9. **Status-change emails** include both plain text and minimal HTML; delivery not tested (no Resend key).
 
-## Next steps (Phase 4, pending gate approval)
+## Next steps (Phase 5)
 
-1. ~~P3 build~~ ✅ done 2026-12-16, gate approved 2026-12-16. ~~Service catalogue~~ ✅ done 2026-12-16, same approval.
-2. Phase 4 per IMPLEMENTATION.md: auth (admin login), admin dashboard to review/approve/reschedule/reject bookings and triage inquiries, status emails to visitors (Resend), **service CRUD over the 10 seeded catalogue rows**, `site_settings`.
+1. Owner manual pass on the admin panel (still open): sign in at `/admin/login`, approve/reschedule/reject a test booking, change an inquiry status, edit a service row.
+2. Phase 5 — Testing and production readiness: plan in `docs/phase5-plan.md`; acceptance criteria from `docs/IMPLEMENTATION.md` §10, including notification-failure handling and mobile checks.
 3. Content phases (home nine sections, case studies, legal) still blocked on receiving the "TSS website plan" content — `/services` and its detail pages are now live content.
