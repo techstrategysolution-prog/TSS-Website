@@ -2,13 +2,13 @@
 
 State of the project so a new session can resume. Rulebook: `AGENTS.md`. Operative plan: `docs/IMPLEMENTATION.md`. Reference plan: `docs/PLAN.md`.
 
-**Current phase:** Phase 2 (brand + shared configuration + design system/shell) BUILT — awaiting owner gate review (`/styleguide` on phone) before merge to `main`.
+**Current phase:** Phase 2 ✅ **approved and merged to `main`** (2026-12-16). Phase 3 (contact + booking modules) plan presented, awaiting approval.
 **Last updated:** 2026-12-16
 
 ## Adopted phase sequence (approved by owner)
 
 1. **P1 — Repository audit** ✅ done (`docs/audit.md`).
-2. **P2 — Brand and shared configuration** + design system and layout shell ✅ built (branch `phase-2`, gate pending): `src/` move, `src/config/site.ts`, `Logo` (owner SVG), `icon.svg` favicon, tokens/fonts, nav/footer/mobile bar, component set, 9 stub routes, `/styleguide`, home hero.
+2. **P2 — Brand and shared configuration** + design system and layout shell ✅ **approved & merged to `main`** (2026-12-16): `src/` move, `src/config/site.ts`, `Logo` (owner SVG), `icon.svg` favicon, tokens/fonts, nav/footer/mobile bar, component set, 9 stub routes, `/styleguide`, home hero.
 3. **P3 — Contact and booking modules**: `/contact`, `/book`, `services` + `booking_requests` + `contact_inquiries` migrations with RLS, Zod server actions, optional Resend (save-first/send-second).
 4. **P4 — Administration**: Supabase Auth, booking/inquiry management (approve/reschedule/reject, notes, confirmed date/time), server-side authorization.
 5. **P5 — Testing and production readiness**: acceptance criteria from `docs/IMPLEMENTATION.md` §10.
@@ -31,8 +31,11 @@ State of the project so a new session can resume. Rulebook: `AGENTS.md`. Operati
 - Layout shell: sticky header (Logo, 5 nav links, Amber CTA), focus-trapped mobile menu (Escape/Tab-wrap verified), footer (contact facts from `siteConfig`), mobile bottom CTA bar (≥44px), skip link.
 - Design system: palette tokens (Ink=logo navy), type scale (H1 34→56, H2 26→38, body 17→18/1.6), self-hosted Fraunces 600 + Inter 400/600 (`src/app/fonts/`, 66 KB), `on-dark` focus/muted flips, reduced-motion rules.
 - Components: Container, Section (light/stone/dark), SectionHeading, Card, Badge (+Sample), Accordion (native details), FadeIn (motion, reduced-motion safe), Placeholder, Logo, MobileMenu, extended Button (`cta` size ≥44px).
-- Routes: `/` (hero + placeholder band), 9 stubs (services, how-we-work, packages, case-studies, contact, book, privacy, terms, cookies — all `noindex`), `/styleguide` (dev-only, 404s in production), `/api/health`.
-- Tests: 1 unit + 3 Playwright E2E (desktop shell 1280, nav destinations 200, mobile menu focus-trap/Escape/44px at 375). Chromium installed locally (not in CI).
+- Routes: `/` (hero + **real services section: 3 pillars / 10 cards** + placeholder band), 8 stubs (how-we-work, packages, case-studies, privacy, terms, cookies — plus **real `/services` pillar page, 10 `/services/[slug]` detail pages, `/contact`, `/book`**), `/styleguide` (dev-only, 404s in production), `/api/health`.
+- **Service catalogue (pre-Phase-4):** `src/data/services.ts` — single source of truth (3 pillars, 10 services, stable UUID ids, verbatim approved descriptions) feeding the homepage section, `/services`, all detail pages, and both form pickers. Seed migration `20261216150000_seed_services_catalogue.sql` applied: 10 official services published, 3 `[PLACEHOLDER]` rows deleted (anon REST probe confirmed 10 rows / 0 placeholders).
+- **Phase 3 data layer:** Supabase migration `20261216120000_init_contact_booking.sql` applied to project `aihrxvlhvopzbkjmrfkc` — tables `services`, `booking_requests`, `contact_inquiries`; RLS enabled everywhere, anon can only SELECT published services (live probes verified, direct inserts → `42501`).
+- **Phase 3 code:** `src/lib/supabase/{client,server}.ts` (server.ts behind `server-only`), `src/lib/validation/forms.ts` (Zod + honeypot + 2 s time-trap + `FormState` + **catalogue `serviceId`/`service` refines**), `src/lib/security/limits.ts` (salted IP hash, 5/hour cap, fails open), `src/lib/email/resend.ts` (raw fetch, never throws, no-ops without key), `src/lib/actions/{contact,booking}.ts` (honeypot → Zod → time-trap → rate-cap → save → email; **server-side catalogue validation + canonical name mapping**), `src/lib/dates.ts` (Nairobi time), forms (`ContactForm`, `BookingForm`, `FormField`, **`useServiceSlugParam`, `ServiceLink`**), `ServiceIcon`/`ServiceCard`, `scripts/cleanup-e2e.mjs`. (`src/lib/services.ts` deleted — pickers use the catalogue.)
+- Tests: 3 unit files (39 tests: schemas, traps, dates, **catalogue integrity**) + 3 E2E files (30 tests: shell, forms, **services**).
 - Docs: `PLAN.md` (supersession banner), `IMPLEMENTATION.md`, `AGENTS.md`, `audit.md`, `decisions.md`, this file, `README.md`.
 
 ## Verification (Phase 2, 2026-12-16)
@@ -41,21 +44,38 @@ State of the project so a new session can resume. Rulebook: `AGENTS.md`. Operati
 - Production smoke: all stubs 200, `/styleguide` 404 in prod, `/icon.svg` 200, skip link/CTA/mobile bar present, stubs `noindex`.
 - **Lighthouse mobile (prod build, real numbers): performance 90 · accessibility 100 · best-practices 100 · seo 100** — FCP 1.9 s, LCP 1.9 s, CLS 0, TBT 340 ms, 0 console errors. (An earlier run's SEO 63 was a stale-server artifact — re-verified clean.)
 
+## Verification (Phase 3, 2026-12-16)
+
+- `lint` ✅ `format:check` ✅ `typecheck` ✅ `test` 23/23 ✅ `build` ✅ (15 routes, exit 0; `/contact` + `/book` prerender static with 1 h cache) `playwright test` 9/9 ✅.
+- **RLS probes (anon publishable key):** `services` SELECT → 200 + 3 published rows; `booking_requests` SELECT → `[]`; direct INSERT into `contact_inquiries` and `booking_requests` → `42501` RLS violation (401). ✅
+- **E2E persistence proof:** 5 booking + 4 contact `[E2E TEST]` rows observed in the live project (statuses `pending`/`new`), then `scripts/cleanup-e2e.mjs` deleted all 9 → count 0. ✅
+- Production smoke: `/`, `/contact`, `/book`, `/icon.svg`, `/api/health` → 200; `/styleguide` → 404; `/book` HTML contains the 3 placeholder services (baked at build).
+- **Lighthouse mobile (prod):** `/book` perf **94** · a11y 100 · BP 100 · SEO 100 (FCP/LCP 2.0 s, CLS 0, TBT 210 ms); `/contact` perf **93** (re-run of an 87 — variance, see decisions) · a11y 100 · BP 100 · SEO 100; 0 console errors on both.
+
+## Verification (service catalogue, 2026-12-16)
+
+- `lint` ✅ `format:check` ✅ `typecheck` ✅ `test` 39/39 ✅ `build` ✅ (24 routes: `/services` + all 10 detail slugs prerendered `○`, unknown slug = PPR `◐`) `playwright test` **30/30 ✅** (E2E rows deleted after every run).
+- **DB seed verified via anon REST:** 10 rows, 0 placeholders, all published.
+- **Prod smoke:** `/`, `/services`, 3 sampled detail routes, `/book`, `/contact` → 200; `/services/marketing-strategies` title = `Marketing Strategies | TSS`; unknown slug → not-found content with `noindex` (documented Cache Components streaming behavior, see decisions).
+- **Lighthouse mobile (prod):** `/services` perf **93** · a11y 100 · BP 100 · SEO 100 (LCP 2.5 s, CLS 0); detail page **96** on re-run (an 82 was single-run variance, TBT 580→180 ms); home perf **98** · a11y 100; 0 console errors on all.
+
 ## Git
 
-- `main` = phase-0 history (approved). Branch `phase-1` pushed (audit + Supabase wiring, CI green). Branch `phase-2` checked out, commits `phase-2: …`, push pending for the final Phase 2 commit.
+- `main` = phase-0 → phase-1 → phase-2 history (all gates approved; Phase 2 merged 2026-12-16 as `c9af504`). **Gate approved by owner 2026-12-16 ("i approve"): Phase 3 contact/booking + service catalogue are cleared for merge to `main` and for Phase 4 planning.**
 - Remote `origin` → `https://github.com/techstrategysolution-prog/TSS-Website.git` (PUBLIC — never commit secrets). CI green on every push to `main` and `phase-*`.
+- Supabase CLI 3.6.0 is linked (`supabase link --project-ref aihrxvlhvopzbkjmrfkc`, already authenticated); migrations apply with `supabase db push --remote --yes` (agent-mode consent flag).
 
 ## Open items
 
-1. **Supabase project EXISTS** — `aihrxvlhvopzbkjmrfkc`; MCP **authenticated and connected** (verified 2026-12-16: `get_project_url` → `https://aihrxvlhvopzbkjmrfkc.supabase.co`). `.env.local` filled (gitignored; no secret in tracked files). MCP session is **read-only** — P3 schema changes go through dashboard/SQL editor or a write-enabled MCP session.
-2. **Resend account** still not created (P3 optional — system must work unconfigured; required before launch).
-3. Prices remain PROPOSED (old plan §1.1); pricing copy stays placeholder until confirmed.
-4. Old-plan items not yet scheduled: nine-section home content, services/case-studies copy, legal pages, SEO/OG images, GA4/Sentry, deploy — confirm scope at the P5 gate.
-5. Playwright browsers are installed locally only; CI runs unit tests only (E2E in CI = optional P5 item, needs browser install step).
+1. **Resend account** still not created — P3 email path is designed to no-op without `RESEND_API_KEY` (verified: submissions succeed anyway); required before launch, plus domain verification for the `from` address.
+2. Prices remain PROPOSED (old plan §1.1); pricing copy stays placeholder until confirmed.
+3. Old-plan items not yet scheduled: nine-section home content, services/case-studies copy, legal pages, SEO/OG images, GA4/Sentry, deploy — confirm scope at the P5 gate.
+4. Playwright browsers are installed locally only; CI runs unit tests only (E2E in CI = optional P5 item, needs browser install step).
+5. **Rate cap gotcha:** E2E writes count against the 5/hour per-IP cap — run `node --env-file=.env.local scripts/cleanup-e2e.mjs` after every suite run (cleanup also zeroes the cap).
+6. ~~Service rows are `[PLACEHOLDER]`~~ ✅ replaced by the 10 official services via seed migration 2026-12-16 (catalogue task); Phase 4 admin CRUD should edit these rows, not re-create them.
 
-## Next steps (Phase 3, after gate approval)
+## Next steps (Phase 4, pending gate approval)
 
-1. Owner reviews `/styleguide` + home + mobile menu on phone (375 px), then approve → merge `phase-2` to `main`.
-2. P3 plan (to be written and approved before any code): Zod schemas, `services`/`booking_requests`/`contact_inquiries` migrations + RLS, server actions (anon INSERT via server op, no anon SELECT), `/contact` + `/book` forms, optional Resend save-first/send-second, rate limiting/honeypot.
-3. Decide how migrations land: Supabase CLI local dev vs dashboard SQL (MCP is read-only).
+1. ~~P3 build~~ ✅ done 2026-12-16, gate approved 2026-12-16. ~~Service catalogue~~ ✅ done 2026-12-16, same approval.
+2. Phase 4 per IMPLEMENTATION.md: auth (admin login), admin dashboard to review/approve/reschedule/reject bookings and triage inquiries, status emails to visitors (Resend), **service CRUD over the 10 seeded catalogue rows**, `site_settings`.
+3. Content phases (home nine sections, case studies, legal) still blocked on receiving the "TSS website plan" content — `/services` and its detail pages are now live content.
