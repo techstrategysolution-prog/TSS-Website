@@ -61,7 +61,7 @@ State of the project so a new session can resume. Rulebook: `AGENTS.md`. Operati
 
 ## Git
 
-- `main` = phase-0 → phase-1 → phase-2 history (all gates approved; Phase 2 merged 2026-12-16 as `c9af504`). Branch `phase-3` holds the contact/booking work, awaiting its gate.
+- `main` = phase-0 → phase-1 → phase-2 history (all gates approved; Phase 2 merged 2026-12-16 as `c9af504`). **Gate approved by owner 2026-12-16 ("i approve"): Phase 3 contact/booking + service catalogue are cleared for merge to `main` and for Phase 4 planning.**
 - Remote `origin` → `https://github.com/techstrategysolution-prog/TSS-Website.git` (PUBLIC — never commit secrets). CI green on every push to `main` and `phase-*`.
 - Supabase CLI 3.6.0 is linked (`supabase link --project-ref aihrxvlhvopzbkjmrfkc`, already authenticated); migrations apply with `supabase db push --remote --yes` (agent-mode consent flag).
 
@@ -76,6 +76,6 @@ State of the project so a new session can resume. Rulebook: `AGENTS.md`. Operati
 
 ## Next steps (Phase 4, pending gate approval)
 
-1. ~~P3 build~~ ✅ done 2026-12-16, awaiting owner gate. ~~Service catalogue~~ ✅ done 2026-12-16 (same gate).
+1. ~~P3 build~~ ✅ done 2026-12-16, gate approved 2026-12-16. ~~Service catalogue~~ ✅ done 2026-12-16, same approval.
 2. Phase 4 per IMPLEMENTATION.md: auth (admin login), admin dashboard to review/approve/reschedule/reject bookings and triage inquiries, status emails to visitors (Resend), **service CRUD over the 10 seeded catalogue rows**, `site_settings`.
 3. Content phases (home nine sections, case studies, legal) still blocked on receiving the "TSS website plan" content — `/services` and its detail pages are now live content.
