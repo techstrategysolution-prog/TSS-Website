@@ -1,0 +1,154 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * TSS design system — docs/PLAN.md §3.6.
+ * Ink is the owner's logo navy (#082B52); Amber is the booking colour and is
+ * never used as text or as a focus ring (1.93:1 on Paper). Slate is for light
+ * backgrounds only (1.48:1 on Ink). Small Teal text uses --color-teal-text.
+ */
+@theme {
+  --color-ink: #082b52;
+  --color-paper: #f7f5f0;
+  --color-stone: #e7e3da;
+  --color-slate: #3a4656;
+  --color-amber: #f2a23a;
+  --color-teal: #1f8a70;
+  --color-teal-text: #166b57;
+
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-heading: var(--font-fraunces), Georgia, serif;
+  --font-mono: ui-monospace, monospace;
+
+  /* Type scale: H1 34→56, H2 26→38, body 17→18, line-height 1.6 */
+  --text-h1: clamp(2.125rem, 4vw + 1rem, 3.5rem);
+  --text-h1--line-height: 1.15;
+  --text-h1--font-weight: 600;
+  --text-h2: clamp(1.625rem, 2vw + 1rem, 2.375rem);
+  --text-h2--line-height: 1.25;
+  --text-h2--font-weight: 600;
+  --text-body: clamp(1.0625rem, 0.4vw + 1rem, 1.125rem);
+  --text-body--line-height: 1.6;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* TSS semantic mapping (shadcn variables → brand palette) */
+:root {
+  --background: #f7f5f0; /* Paper */
+  --foreground: #082b52; /* Ink */
+  --card: #f7f5f0;
+  --card-foreground: #082b52;
+  --popover: #f7f5f0;
+  --popover-foreground: #082b52;
+  --primary: #f2a23a; /* Amber — booking actions only */
+  --primary-foreground: #082b52; /* Ink on Amber: 6.77:1 */
+  --secondary: #e7e3da; /* Stone */
+  --secondary-foreground: #082b52;
+  --muted: #e7e3da;
+  --muted-foreground: #3a4656; /* Slate — light backgrounds only */
+  --accent: #e7e3da;
+  --accent-foreground: #082b52;
+  --destructive: #b42318;
+  --border: #e7e3da;
+  --input: #e7e3da;
+  --ring: #082b52; /* focus = Ink, never Amber */
+  --chart-1: #1f8a70;
+  --chart-2: #f2a23a;
+  --chart-3: #082b52;
+  --chart-4: #3a4656;
+  --chart-5: #166b57;
+  --radius: 0.5rem; /* corners 4–8px */
+  --sidebar: #f7f5f0;
+  --sidebar-foreground: #082b52;
+  --sidebar-primary: #082b52;
+  --sidebar-primary-foreground: #f7f5f0;
+  --sidebar-accent: #e7e3da;
+  --sidebar-accent-foreground: #082b52;
+  --sidebar-border: #e7e3da;
+  --sidebar-ring: #082b52;
+}
+
+/* Dark sections (Ink background): focus rings and muted text must flip */
+.on-dark {
+  --ring: #f7f5f0;
+  --muted-foreground: #e7e3da;
+}
+.on-dark :focus-visible {
+  outline-color: #f7f5f0;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply scroll-smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-size: var(--text-body);
+    line-height: 1.6;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
