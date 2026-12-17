@@ -33,7 +33,7 @@ export function Logo({ href = "/", className = "" }: LogoProps) {
     <Link
       href={href}
       aria-label={`${siteConfig.fullName} — home`}
-      className="flex shrink-0 items-center"
+      className="flex min-h-11 shrink-0 items-center"
     >
       {mark}
     </Link>

@@ -53,7 +53,10 @@ export function MobileMenu() {
       <button
         ref={toggleRef}
         type="button"
-        className={cn(buttonVariants({ variant: "ghost", size: "icon" }))}
+        className={cn(
+          buttonVariants({ variant: "ghost", size: "icon" }),
+          "size-11",
+        )}
         aria-expanded={open}
         aria-controls="mobile-menu"
         aria-label={open ? "Close menu" : "Open menu"}

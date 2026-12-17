@@ -36,4 +36,24 @@ for (const table of TABLES) {
   }
 }
 
+// Temporary services created by the authenticated admin E2E: match both the
+// "[E2E TEST]" display name and the reserved e2e-test-* slug prefix.
+for (const [label, column, pattern] of [
+  ["services (name)", "name", "[E2E TEST]%"],
+  ["services (slug)", "slug", "e2e-test-%"],
+]) {
+  const { data, error } = await admin
+    .from("services")
+    .delete()
+    .like(column, pattern)
+    .select("id");
+
+  if (error) {
+    console.error(`${label}: delete failed — ${error.message}`);
+    failed = true;
+  } else {
+    console.log(`${label}: deleted ${data.length} E2E test row(s)`);
+  }
+}
+
 process.exit(failed ? 1 : 0);
