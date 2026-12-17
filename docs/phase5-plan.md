@@ -1,6 +1,6 @@
 # Phase 5 Plan — Testing and Production Readiness
 
-**Status:** DRAFT — awaiting owner approval
+**Status:** APPROVED 2026-12-17 — implemented and verified; awaiting owner gate approval to merge
 **Branch:** `phase-5` (from `main` at `de7d6fb`, which includes approved Phase 4)
 **Prerequisites:** Phase 4 gate approved 2026-12-16
 
@@ -43,6 +43,7 @@
 6. **Decision item — public pages vs DB service catalogue (open item 7)**
    - Current: public `/services`, detail pages, and form pickers read `src/data/services.ts`; admin edits change DB rows only.
    - Default proposal for this phase: **keep static catalogue in P5**, record the trade-off in `docs/decisions.md`; switch public reads to DB in a later content phase if the owner wants admin edits to appear on the public site.
+   - Owner decision (2026-12-17): **keep static catalogue in Phase 5**; trade-off recorded in `docs/decisions.md`.
    - Owner may choose the other option; it would add ~0.5 day and DB-read caching work.
 
 7. **Quality gates**
@@ -75,25 +76,25 @@
 
 ## Risks
 
-| Risk | Mitigation |
-| --- | --- |
+| Risk                                              | Mitigation                                                                              |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | No admin password → signed-in E2E cannot run here | Unit-test action logic with mocks; owner provides `E2E_ADMIN_*` or does the manual pass |
-| Unit mocks can drift from real Supabase queries | Keep mocks thin; rely on existing DB checks and RLS probes |
-| E2E writes hit the 5/hour rate cap | Run cleanup after every suite (existing rule) |
-| Viewport sweep finds issues late | Run early in the phase; fix small issues only |
+| Unit mocks can drift from real Supabase queries   | Keep mocks thin; rely on existing DB checks and RLS probes                              |
+| E2E writes hit the 5/hour rate cap                | Run cleanup after every suite (existing rule)                                           |
+| Viewport sweep finds issues late                  | Run early in the phase; fix small issues only                                           |
 
 ---
 
 ## Verification checklist
 
-- [ ] §10 checkboxes all proven or marked manual
-- [ ] Admin action + route tests pass
-- [ ] Email failure handling proven by test
-- [ ] RLS probes re-run and recorded
-- [ ] No service-role import in client code
-- [ ] Mobile sweep passes (or issues fixed)
-- [ ] `format:check`, `lint`, `typecheck`, `test`, `build`, `playwright` all pass
-- [ ] `docs/final-report.md` written with §11 deliverables
+- [x] §10 checkboxes all proven or marked manual
+- [x] Admin action + route tests pass
+- [x] Email failure handling proven by test
+- [x] RLS probes re-run and recorded
+- [x] No service-role import in client code
+- [x] Mobile sweep passes (or issues fixed)
+- [x] `format:check`, `lint`, `typecheck`, `test`, `build`, `playwright` all pass
+- [x] `docs/final-report.md` written with §11 deliverables
 
 ---
 
