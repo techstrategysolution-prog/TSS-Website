@@ -1,6 +1,6 @@
 # Phase 5 Plan — Testing and Production Readiness
 
-**Status:** APPROVED 2026-12-17 — implemented and verified; awaiting owner gate approval to merge
+**Status:** APPROVED 2026-12-17 — implemented, verified, and merged to `main`
 **Branch:** `phase-5` (from `main` at `de7d6fb`, which includes approved Phase 4)
 **Prerequisites:** Phase 4 gate approved 2026-12-16
 

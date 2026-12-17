@@ -1,7 +1,7 @@
 # TSS Website — Final Report (through Phase 5)
 
 **Date:** 2026-12-17  
-**Status:** Phase 5 implemented and verified on branch `phase-5`; awaiting owner gate approval to merge to `main` and continue to Phase 6. Phases 0–4 are approved and merged on `main` (`de7d6fb`).  
+**Status:** Phase 5 implemented, verified and **approved by owner 2026-12-17**; merged to `main`. Next: Phase 6 planning and approval. Phases 0–4 are approved and merged on `main` (`de7d6fb`).  
 **Operative plan:** `docs/IMPLEMENTATION.md` supersedes `docs/PLAN.md` where they conflict.  
 **Acceptance audit:** every §10 checkbox is mapped to its proof or manual item in `docs/checkpoint.md` (Phase 5 section).
 

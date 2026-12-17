@@ -2,7 +2,7 @@
 
 State of the project so a new session can resume. Rulebook: `AGENTS.md`. Operative plan: `docs/IMPLEMENTATION.md`. Reference plan: `docs/PLAN.md`.
 
-**Current phase:** Phase 5 (testing and production readiness) **implemented and verified 2026-12-17** on branch `phase-5`; awaiting owner approval to merge to `main` and continue to Phase 6. Phases 0–4 are approved and merged on `main` (`de7d6fb`).
+**Current phase:** Phase 5 (testing and production readiness) **approved by owner 2026-12-17** and merged to `main`. Next: Phase 6 — scope to be planned and approved before implementation. Phases 0–4 are approved and merged on `main`.
 **Last updated:** 2026-12-17
 
 ## Adopted phase sequence (approved by owner)
@@ -11,8 +11,8 @@ State of the project so a new session can resume. Rulebook: `AGENTS.md`. Operati
 2. **P2 — Brand and shared configuration** + design system and layout shell ✅ **approved & merged to `main`** (2026-12-16): `src/` move, `src/config/site.ts`, `Logo` (owner SVG), `icon.svg` favicon, tokens/fonts, nav/footer/mobile bar, component set, 9 stub routes, `/styleguide`, home hero.
 3. **P3 — Contact and booking modules**: `/contact`, `/book`, `services` + `booking_requests` + `contact_inquiries` migrations with RLS, Zod server actions, optional Resend (save-first/send-second) ✅ approved & merged.
 4. **P4 — Administration**: Supabase Auth, booking/inquiry management (approve/reschedule/reject, notes, confirmed date/time), service CRUD, server-side authorization ✅ approved 2026-12-16 and merged.
-5. **P5 — Testing and production readiness**: acceptance criteria from `docs/IMPLEMENTATION.md` §10 ✅ implemented and verified 2026-12-17 on branch `phase-5`; **awaiting owner gate approval** (deliverables in `docs/final-report.md`).
-6. **Content pages, SEO, security hardening, deploy** (old plan) — scope to be confirmed at the P5 gate.
+5. **P5 — Testing and production readiness**: acceptance criteria from `docs/IMPLEMENTATION.md` §10 ✅ approved 2026-12-17 and merged to `main` (deliverables in `docs/final-report.md`; audit 32/33 verified, live Resend delivery is the single manual item).
+6. **P6 — Content pages, SEO, security hardening, deploy** (old plan) — scope to be planned and approved at the Phase 5 gate before implementation.
 
 ## Key decisions (details in `docs/decisions.md`)
 
@@ -127,9 +127,9 @@ Legend: ✅ verified with fresh evidence; ⚠️ manual owner pass still require
 
 ## Git
 
-- `main` holds all approved work: phase-0 → phase-1 → phase-2 → phase-3 → phase-4. Phase 2 merged as `c9af504`; Phase 3 merged as `e91529d`; Phase 4 gate approved by owner 2026-12-16, merged to `main` at `de7d6fb`.
-- Active branch: `phase-5` from `main` at `de7d6fb`; Phase 5 commits use `phase-5: ...`; merge to `main` only after owner gate approval.
-- Remote `origin` → `https://github.com/techstrategysolution-prog/TSS-Website.git` (PUBLIC — never commit secrets). CI green on every push to `main` and `phase-*` previously; Phase 5 push CI status is recorded in the Phase 5 gate response.
+- `main` holds all approved work: phase-0 → phase-1 → phase-2 → phase-3 → phase-4 → phase-5. Phase 2 merged as `c9af504`; Phase 3 merged as `e91529d`; Phase 4 merged at `de7d6fb`; Phase 5 gate approved by owner 2026-12-17 ("approve"), merged to `main`.
+- Phase 5 commits use `phase-5: ...`; branch `phase-5` is merged and its remote CI run `50000090422` passed lint/format/typecheck/unit/build/audit.
+- Remote `origin` → `https://github.com/techstrategysolution-prog/TSS-Website.git` (PUBLIC — never commit secrets). CI green on every push to `main` and `phase-*`.
 - Supabase CLI 3.6.0 is linked (`supabase link --project-ref aihrxvlhvopzbkjmrfkc`, already authenticated); migrations apply with `supabase db push --remote --yes` (agent-mode consent flag). `supabase migration list --remote` confirmed all four migrations match locally and remotely.
 
 ## Open items
@@ -148,6 +148,6 @@ Legend: ✅ verified with fresh evidence; ⚠️ manual owner pass still require
 
 ## Next steps (Phase 6)
 
-1. Owner reviews Phase 5 deliverables (`docs/final-report.md`) and approves the gate; merge `phase-5` to `main` after approval.
+1. ~~Owner approves Phase 5 gate; merge `phase-5` to `main`.~~ ✅ 2026-12-17.
 2. Owner manual passes before launch: Resend setup + real delivery test; visual check of admin panel on desktop/phone.
-3. Confirm Phase 6 scope at the gate: deferred content pages (nine-section home, case-studies, legal pages, pricing confirmation), SEO/OG/analytics, hardening (CSP, admin dev warning) and deployment.
+3. Confirm Phase 6 scope: deferred content pages (nine-section home, case-studies, legal pages, pricing confirmation), SEO/OG/analytics, hardening (CSP, admin dev warning) and deployment. Owner approval of the Phase 6 plan is required before any implementation.
