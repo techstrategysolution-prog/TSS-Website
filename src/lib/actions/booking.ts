@@ -123,7 +123,7 @@ export async function submitBookingRequest(
       "Notes:",
       parsed.data.message?.length ? parsed.data.message : "(none)",
       "",
-      "Review it in the admin dashboard (Phase 4) or Supabase → Table Editor.",
+      "Review it in the admin dashboard or Supabase → Table Editor.",
     ].join("\n"),
   });
 
